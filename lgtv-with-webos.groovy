@@ -174,6 +174,7 @@ void updated(boolean auto = false) {
     log_info "🛠️ Log verbosity = ${logLevel}"
 
     utils_migratePairingKey()
+    utils_schedulePing()
 
     // Update device network Id. Only a plain IPv4 address is accepted, so commands can't be sent to another host.
     if (ipAddr != null) {
@@ -225,6 +226,14 @@ void setPingInterval(BigDecimal pingInterval) {
 
     // Ping right now
     pingDevice()
+}
+// Re-creates the probe schedule from the pingInterval attribute (5 minutes if it was never set). The schedule used to
+// be created only on install and by Set Ping Interval, so once it was gone nothing brought it back, and turning the TV
+// on with the remote was never noticed (#11). It was probably lost when the device was switched to the 2.0.0 driver
+// (new namespace). Runs when the hub starts and on Save Preferences.
+private void utils_schedulePing() {
+    def current = device.currentValue('pingInterval', true)
+    setPingInterval(current == null ? 5 : (current as BigDecimal))
 }
 void pingDevice() {
     if (state.pk) utils_migratePairingKey()
@@ -278,6 +287,7 @@ void initialize() {
     state.lastTx = 0
     state.lastRx = 0
     utils_migratePairingKey()
+    utils_schedulePing()
     connect(true)
 }
 
