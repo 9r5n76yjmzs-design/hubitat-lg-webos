@@ -259,7 +259,9 @@ void probeResponse(response, Map data) {
     boolean reachable = utils_isProbeReachable(status, error)
     log_debug "DIAG PROBE result source=${data?.source} retry=${data?.currentRetry ?: 0} status=${status} error=${error ?: 'none'} reachable=${reachable}"
 
-    if (reachable && "${device.currentValue('switch', true)}" != 'on') connect()
+    // pingDevice only probes while the websocket isn't online, so a reachable TV always needs a connection, even if
+    // switch still says 'on'. That happens when the network drops (e.g. a gateway reboot) while the TV stays on (#13).
+    if (reachable) connect()
 
     // Fast probing: schedule the next attempt only after this one finished, so requests never overlap
     if (data?.source == 'fast') runIn 1, 'fastPing', [data:[currentRetry:data.currentRetry]]

@@ -11,6 +11,7 @@ Driver 2.0.1. Not yet tested on a hub.
 ### Fixed
 - **Start Activity** could fail with `500 Application error` because the driver's activity list had lost the TV's inputs, and the driver then sent the name (such as `HDMI 4`) to the TV as an app ID. The TV's inputs and apps are now kept apart and each is replaced only when the TV answers, so the list is never emptied while waiting and one answer can't overwrite the other. Lists saved by 2.0.0 are still used until both new lists arrive.
 - Turning the TV on with the remote was never noticed when the device had no probe schedule (#11). The schedule was only created on install and by **Set Ping Interval**, so once it was gone (probably when the device was switched to the 2.0.0 driver) nothing brought it back. The driver now re-creates it from `pingInterval` when the hub starts and on **Save Preferences**.
+- The driver didn't reconnect after a network drop (such as a gateway reboot) while the TV stayed on, because the probe only reconnected when `switch` wasn't `on` (#13). It now reconnects whenever the probe finds the TV reachable and the connection is down.
 - **Start Activity** never sends a name to the TV as an app ID any more. `HDMI n` maps to the TV's standard input ID; any other unknown name makes the driver get the list again and try once more, then log a warning.
 
 ### Changed
