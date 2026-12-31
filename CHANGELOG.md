@@ -6,7 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-Driver 2.0.1. Not yet tested on a hub.
+Driver 2.0.3. 2.0.1 changes are not yet tested on a hub as a set; the 2.0.2 debug line was hub-tested 2026-12-31; the 2.0.3 mapping change is not yet tested on a hub.
+
+### Added
+- With debug logging on, the driver logs the TV's own play state and the foreground app's ID each time they change, before the play state is mapped to `transportStatus`.
+
+### Fixed
+- `transportStatus` said `playing` when the TV's play state was `loaded`, which means the media is loaded but not playing. A hub test (2026-12-31) showed Plex reloading its video and staying in `loaded`, paused on screen, while `transportStatus` read `playing`. `loaded` now maps to `paused`. At a normal start `loaded` lasts only a moment (70 ms in the test) before `playing`, so `transportStatus` may briefly show `paused` when a video starts.
 
 ### Fixed
 - **Start Activity** could fail with `500 Application error` because the driver's activity list had lost the TV's inputs, and the driver then sent the name (such as `HDMI 4`) to the TV as an app ID. The TV's inputs and apps are now kept apart and each is replaced only when the TV answers, so the list is never emptied while waiting and one answer can't overwrite the other. Lists saved by 2.0.0 are still used until both new lists arrive.
