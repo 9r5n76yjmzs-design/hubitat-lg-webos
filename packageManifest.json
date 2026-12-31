@@ -1,10 +1,10 @@
 {
     "packageName": "LGTV with webOS",
-    "version": "2.0.0",
-    "releaseNotes": "v2.0.0 - first release of this fork for webOS TV 23+.\n - New namespace \"dailous\": install from this repository and switch existing devices to the new driver.\n - webOS 23+ pairing; pairing key in a masked preference.\n - Power-on detection by TCP probe instead of ICMP.\n - Security hardening: IPv4-only address, http(s)-only links, fewer TV permissions (pair again to apply).\nSee CHANGELOG.md for details.",
+    "version": "2.0.3",
+    "releaseNotes": "v2.0.3\n - Fixed: transportStatus reported playing when the TV's media was only loaded (paused on screen).\n - Fixed: Start Activity could fail with 500 Application error after the activity list lost the TV's inputs.\n - Fixed: turning the TV on with the remote wasn't noticed when the probe schedule was gone (#11).\n - Fixed: no reconnect after a network drop while the TV stayed on (#13).\n - Added: debug line with the TV's raw play state.\nSee CHANGELOG.md for details.",
     "minimumHEVersion": "2.1.9",
     "author": "Michael Dailous",
-    "dateReleased": "2026-11-11",
+    "dateReleased": "2026-12-31",
     "documentationLink": "https://github.com/9r5n76yjmzs-design/hubitat-lg-webos/blob/main/README.md",
     "communityLink": "https://github.com/9r5n76yjmzs-design/hubitat-lg-webos/issues",
     "licenseFile": "https://raw.githubusercontent.com/9r5n76yjmzs-design/hubitat-lg-webos/main/LICENSE",

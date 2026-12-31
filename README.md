@@ -127,7 +127,7 @@ Have fun!
 
 ---
 
-## Known limitations (2.0.0)
+## Known limitations (2.0.3)
 
 - **Acceptance tests not complete:** LG-06 (power off/on and standby; Wake-on-LAN power-on did not work on the test TV), LG-07 (network drop and recovery) and LG-08 (internet down, home network up).
 - **The TV's certificate isn't verified** until a private certificate store is available. See [SECURITY.md](SECURITY.md).
