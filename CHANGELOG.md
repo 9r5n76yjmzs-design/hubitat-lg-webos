@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ## [2.0.3] - 2026-12-31
-LGTV with webOS 2.0.3, LGTV Remote 2.0.0. Tested on a hub (2026-12-31, LG OLED65C5): Start Activity to an HDMI input and back to an app, the play-state debug line, and `loaded` reported as `paused`. Issues #11 and #13 are closed.
+LGTV with webOS 2.0.3, LGTV Remote 2.0.0. Tested on a hub (2026-12-31, LG OLED65C5): Start Activity to an HDMI input and back to an app, the play-state debug line, and `loaded` reported as `paused`. The #11 and #13 fixes were verified when those issues were closed (2026-12-01 and 2026-12-03); 2.0.2 and 2.0.3 change only the play-state handling, so that verification still applies.
 
 ### Added
 - With debug logging on, the driver logs the TV's own play state and the foreground app's ID each time they change, before the play state is mapped to `transportStatus`.
