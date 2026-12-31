@@ -16,7 +16,7 @@ import hubitat.device.HubAction
 import hubitat.device.Protocol
 
 @Field static final String DRIVER_NAME = 'LGTV with webOS'
-@Field static final String DRIVER_VERSION = '2.0.1'
+@Field static final String DRIVER_VERSION = '2.0.2'
 
 @Field static final List<String> PICTURE_MODES = ['cinema', 'eco', 'expert1', 'expert2', 'game', 'normal', 'photo', 'sports', 'technicolor', 'vivid', 'hdrEffect', 'filmMaker', 'hdrCinema']
 @Field static final List<String> SOUND_MODES = ['aiSoundPlus', 'aiSound', 'standard', 'news', 'music', 'movie', 'sports', 'game']
@@ -808,6 +808,10 @@ void parse(String description) {
                 // ssap://com.webos.media/getForegroundAppInfo (subscription)
                 case { contains it, [foregroundAppInfo:null] }:
                     String transportStatus = utils_parseForegroundAppInfo(payload.foregroundAppInfo)
+                    // The TV's own play state, before it is mapped to transportStatus (the mapping counts 'loaded'
+                    // as playing). Only the state and the app ID are logged, reduced to safe characters.
+                    Map window = (payload.foregroundAppInfo as List<Map>)?.find { it.windowId != '' }
+                    log_debug "▶ Play state '${utils_safeToken(window?.playState)}' from app '${utils_safeToken(window?.appId)}' → transportStatus ${transportStatus}"
                     utils_sendEvent name:'transportStatus', value:transportStatus, descriptionText:"Media transport status is ${transportStatus}", type:type
                     return
 
@@ -1069,6 +1073,11 @@ private String utils_parseStatus(String message) {
             return 'offline'
         default: return 'offline'
     }
+}
+// Letters, digits, dots, hyphens and underscores only, at most 60 characters, so a TV value can't inject into the log.
+private static String utils_safeToken(Object value) {
+    String s = "${value ?: ''}".replaceAll(/[^A-Za-z0-9._-]/, '')
+    return s ? s.take(60) : 'none'
 }
 private String utils_parseForegroundAppInfo(List<Map> foregroundAppInfo) {
     String playState = foregroundAppInfo.find { it.windowId != '' }?.playState
