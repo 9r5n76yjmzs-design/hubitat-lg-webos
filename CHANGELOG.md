@@ -6,15 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-Driver 2.0.3. 2.0.1 changes are not yet tested on a hub as a set; the 2.0.2 debug line was hub-tested 2026-12-31; the 2.0.3 mapping change is not yet tested on a hub.
+
+## [2.0.3] - 2026-12-31
+LGTV with webOS 2.0.3, LGTV Remote 2.0.0. Tested on a hub (2026-12-31, LG OLED65C5): Start Activity to an HDMI input and back to an app, the play-state debug line, and `loaded` reported as `paused`. Issues #11 and #13 are closed.
 
 ### Added
 - With debug logging on, the driver logs the TV's own play state and the foreground app's ID each time they change, before the play state is mapped to `transportStatus`.
 
 ### Fixed
-- `transportStatus` said `playing` when the TV's play state was `loaded`, which means the media is loaded but not playing. A hub test (2026-12-31) showed Plex reloading its video and staying in `loaded`, paused on screen, while `transportStatus` read `playing`. `loaded` now maps to `paused`. At a normal start `loaded` lasts only a moment (70 ms in the test) before `playing`, so `transportStatus` may briefly show `paused` when a video starts.
-
-### Fixed
+- `transportStatus` said `playing` when the TV's play state was `loaded`, which means the media is loaded but not playing. A hub test (2026-12-31) showed Plex reloading its video and staying in `loaded`, paused on screen, while `transportStatus` read `playing`. `loaded` now maps to `paused`. At a normal start `loaded` lasts only a moment (70 to 155 ms in the tests) before `playing`, so `transportStatus` may briefly show `paused` when a video starts.
 - **Start Activity** could fail with `500 Application error` because the driver's activity list had lost the TV's inputs, and the driver then sent the name (such as `HDMI 4`) to the TV as an app ID. The TV's inputs and apps are now kept apart and each is replaced only when the TV answers, so the list is never emptied while waiting and one answer can't overwrite the other. Lists saved by 2.0.0 are still used until both new lists arrive.
 - Turning the TV on with the remote was never noticed when the device had no probe schedule (#11). The schedule was only created on install and by **Set Ping Interval**, so once it was gone (probably when the device was switched to the 2.0.0 driver) nothing brought it back. The driver now re-creates it from `pingInterval` when the hub starts and on **Save Preferences**.
 - The driver didn't reconnect after a network drop (such as a gateway reboot) while the TV stayed on, because the probe only reconnected when `switch` wasn't `on` (#13). It now reconnects whenever the probe finds the TV reachable and the connection is down.
