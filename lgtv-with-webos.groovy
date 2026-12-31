@@ -16,7 +16,7 @@ import hubitat.device.HubAction
 import hubitat.device.Protocol
 
 @Field static final String DRIVER_NAME = 'LGTV with webOS'
-@Field static final String DRIVER_VERSION = '2.0.2'
+@Field static final String DRIVER_VERSION = '2.0.3'
 
 @Field static final List<String> PICTURE_MODES = ['cinema', 'eco', 'expert1', 'expert2', 'game', 'normal', 'photo', 'sports', 'technicolor', 'vivid', 'hdrEffect', 'filmMaker', 'hdrCinema']
 @Field static final List<String> SOUND_MODES = ['aiSoundPlus', 'aiSound', 'standard', 'news', 'music', 'movie', 'sports', 'game']
@@ -808,8 +808,8 @@ void parse(String description) {
                 // ssap://com.webos.media/getForegroundAppInfo (subscription)
                 case { contains it, [foregroundAppInfo:null] }:
                     String transportStatus = utils_parseForegroundAppInfo(payload.foregroundAppInfo)
-                    // The TV's own play state, before it is mapped to transportStatus (the mapping counts 'loaded'
-                    // as playing). Only the state and the app ID are logged, reduced to safe characters.
+                    // The TV's own play state, before it is mapped to transportStatus. Only the state and the app
+                    // ID are logged, reduced to safe characters.
                     Map window = (payload.foregroundAppInfo as List<Map>)?.find { it.windowId != '' }
                     log_debug "▶ Play state '${utils_safeToken(window?.playState)}' from app '${utils_safeToken(window?.appId)}' → transportStatus ${transportStatus}"
                     utils_sendEvent name:'transportStatus', value:transportStatus, descriptionText:"Media transport status is ${transportStatus}", type:type
@@ -1079,10 +1079,12 @@ private static String utils_safeToken(Object value) {
     String s = "${value ?: ''}".replaceAll(/[^A-Za-z0-9._-]/, '')
     return s ? s.take(60) : 'none'
 }
+// 'loaded' means the media is loaded but not playing: at a normal start it lasts a moment before 'playing', and an
+// app that reloads its media and stays in 'loaded' is paused on screen (Plex, hub test 2026-12-31).
 private String utils_parseForegroundAppInfo(List<Map> foregroundAppInfo) {
     String playState = foregroundAppInfo.find { it.windowId != '' }?.playState
-    if (playState == 'loaded' || playState == 'playing') return 'playing'
-    return playState == 'paused' ? 'paused' : 'stopped'
+    if (playState == 'playing') return 'playing'
+    return playState in ['paused', 'loaded'] ? 'paused' : 'stopped'
 }
 private void util_wakeOnLan(String macAddr) {
     if (macAddr == null || macAddr == '') return
